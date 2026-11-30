@@ -2,102 +2,115 @@
 
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
 type AuthPanelProps = {
-    onLogin: (payload: { email: string; password: string }) => Promise<void>;
-    onRegister: (payload: { email: string; password: string }) => Promise<void>;
-    isLoading: boolean;
+  onLogin: (payload: { email: string; password: string }) => Promise<void>;
+  onRegister: (payload: { email: string; password: string }) => Promise<void>;
+  isLoading: boolean;
 };
 
 export function AuthPanel({
-    onLogin,
-    onRegister,
-    isLoading,
+  onLogin,
+  onRegister,
+  isLoading,
 }: AuthPanelProps): React.ReactElement {
-    const [email, setEmail] = useState<string>("");
-    const [password, setPassword] = useState<string>("");
-    const [mode, setMode] = useState<"login" | "register">("login");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [mode, setMode] = useState<"login" | "register">("login");
 
-    async function handleSubmit(
-        event: React.SyntheticEvent<HTMLFormElement>,
-    ): Promise<void> {
-        event.preventDefault();
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>,
+  ): Promise<void> {
+    event.preventDefault();
 
-        if (mode === "login") {
-            await onLogin({ email, password });
-            return;
-        }
-
-        await onRegister({ email, password });
+    if (mode === "login") {
+      await onLogin({ email, password });
+      return;
     }
 
-    return (
-        <div className="mx-auto max-w-md rounded border bg-white p-6 shadow-sm">
-            <h1 className="mb-2 text-2xl font-bold">
-                {mode === "login" ? "Sign in" : "Create account"}
-            </h1>
-            <p className="mb-6 text-sm text-gray-600">
-                {mode === "login"
-                    ? "Sign in to manage your private pages."
-                    : "Create an account to start managing pages."}
-            </p>
+    await onRegister({ email, password });
+  }
 
-            <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
-                <div>
-                    <label htmlFor="email" className="mb-2 block text-sm font-medium">
-                        Email
-                    </label>
-                    <input
-                        id="email"
-                        type="email"
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        className="w-full rounded border px-3 py-2"
-                        autoComplete="email"
-                    />
-                </div>
-
-                <div>
-                    <label htmlFor="password" className="mb-2 block text-sm font-medium">
-                        Password
-                    </label>
-                    <input
-                        id="password"
-                        type="password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        className="w-full rounded border px-3 py-2"
-                        autoComplete={
-                            mode === "login" ? "current-password" : "new-password"
-                        }
-                    />
-                </div>
-
-                <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="w-full rounded bg-black px-4 py-2 text-sm text-white hover:opacity-90 disabled:opacity-50"
-                >
-                    {isLoading
-                        ? "Please wait..."
-                        : mode === "login"
-                            ? "Sign in"
-                            : "Create account"}
-                </button>
-            </form>
-
-            <button
-                type="button"
-                onClick={() =>
-                    setMode((currentMode) =>
-                        currentMode === "login" ? "register" : "login",
-                    )
-                }
-                className="mt-4 text-sm text-blue-600 underline"
-            >
-                {mode === "login"
-                    ? "Need an account? Register"
-                    : "Already have an account? Sign in"}
-            </button>
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,_#f4f4f5,_#e4e4e7)] px-6">
+      <div className="w-full max-w-md">
+        <div className="mb-8 text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-zinc-500">
+            Second Brain
+          </p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight text-zinc-950">
+            Notion Portfolio
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-zinc-600">
+            A private workspace for notes, projects, and public portfolio pages.
+          </p>
         </div>
-    );
+
+        <Card className="p-6">
+          <h2 className="text-xl font-semibold text-zinc-950">
+            {mode === "login" ? "Welcome back" : "Create your account"}
+          </h2>
+          <p className="mt-2 text-sm text-zinc-500">
+            {mode === "login"
+              ? "Sign in to continue editing your workspace."
+              : "Register to start building your workspace."}
+          </p>
+
+          <form onSubmit={(event) => void handleSubmit(event)} className="mt-6 space-y-4">
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email"
+                placeholder="you@example.com"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                placeholder="At least 8 characters"
+              />
+            </div>
+
+            <Button type="submit" disabled={isLoading} className="w-full">
+              {isLoading
+                ? "Please wait..."
+                : mode === "login"
+                  ? "Sign in"
+                  : "Create account"}
+            </Button>
+          </form>
+
+          <button
+            type="button"
+            onClick={() =>
+              setMode((currentMode) =>
+                currentMode === "login" ? "register" : "login",
+              )
+            }
+            className="mt-5 w-full text-center text-sm text-zinc-600 underline underline-offset-4 hover:text-zinc-950"
+          >
+            {mode === "login"
+              ? "Need an account? Register"
+              : "Already have an account? Sign in"}
+          </button>
+        </Card>
+      </div>
+    </div>
+  );
 }

@@ -4,8 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 
 import { AuthPanel } from "@/components/auth-panel";
 import { PageEditor } from "@/components/page-editor";
-import { PageSidebar } from "@/components/page-sidebar";
-import { createEmptyPageContent, isPageContent } from "@/lib/content";
+import { AppShell } from "@/components/layout/app-shell";
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { AppTopbar } from "@/components/layout/app-topbar";
+import { StatusMessage } from "@/components/ui/status-message";import { createEmptyPageContent, isPageContent } from "@/lib/content";
+import { Card } from "@/components/ui/card";
 import {
   createPage,
   deletePage,
@@ -253,18 +256,20 @@ export function PageApp(): React.ReactElement {
 
   if (isCheckingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-sm text-gray-500">Checking session...</div>
+      <div className="flex min-h-screen items-center justify-center bg-zinc-100">
+        <Card className="px-6 py-5">
+          <p className="text-sm text-zinc-500">Checking your session...</p>
+        </Card>
       </div>
     );
   }
 
   if (currentUser === null) {
     return (
-      <main className="min-h-screen bg-gray-50 px-6 py-12">
+      <>
         {errorMessage !== null ? (
-          <div className="mx-auto mb-6 max-w-md rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {errorMessage}
+          <div className="fixed left-1/2 top-6 z-50 w-full max-w-md -translate-x-1/2 px-4">
+            <StatusMessage variant="error">{errorMessage}</StatusMessage>
           </div>
         ) : null}
 
@@ -273,39 +278,32 @@ export function PageApp(): React.ReactElement {
           onRegister={handleRegister}
           isLoading={isSubmittingAuth}
         />
-      </main>
+      </>
     );
   }
 
   return (
-    <div className="flex h-screen">
-      <PageSidebar
-        pages={pages}
-        selectedPageId={selectedPageId}
-        isLoading={isLoadingPages}
-        onCreatePage={handleCreatePage}
-        onSelectPage={handleSelectPage}
-      />
-
-      <main className="flex-1 overflow-auto">
-        <div className="flex items-center justify-between border-b bg-white px-6 py-3">
-          <div>
-            <div className="text-sm text-gray-500">Signed in as</div>
-            <div className="text-sm font-medium">{currentUser.email}</div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => void handleLogout()}
-            className="rounded border px-3 py-2 text-sm hover:bg-gray-50"
-          >
-            Sign out
-          </button>
-        </div>
-
+    <AppShell
+      sidebar={
+        <AppSidebar
+          pages={pages}
+          selectedPageId={selectedPageId}
+          isLoading={isLoadingPages}
+          onCreatePage={handleCreatePage}
+          onSelectPage={handleSelectPage}
+        />
+      }
+      topbar={
+        <AppTopbar
+          email={currentUser.email}
+          onLogout={() => void handleLogout()}
+        />
+      }
+    >
+      <div className="mx-auto max-w-5xl px-6 py-8">
         {errorMessage !== null ? (
-          <div className="border-b bg-red-50 px-6 py-3 text-sm text-red-700">
-            {errorMessage}
+          <div className="mb-6">
+            <StatusMessage variant="error">{errorMessage}</StatusMessage>
           </div>
         ) : null}
 
@@ -316,7 +314,7 @@ export function PageApp(): React.ReactElement {
           onDelete={handleDeletePage}
           onSave={handleSavePage}
         />
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
