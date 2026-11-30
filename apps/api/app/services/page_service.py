@@ -15,7 +15,7 @@ def create_page(db: Session, owner: User, payload: PageCreate) -> Page:
     page = Page(
         owner_id=owner.id,
         title=payload.title,
-        content=payload.content.model_dump(),
+        content=payload.content,
     )
 
     db.add(page)
@@ -54,11 +54,13 @@ def update_page(db: Session, page: Page, payload: PageUpdate) -> Page:
     if payload.title is not None:
         page.title = payload.title
     if payload.content is not None:
-        page.content = payload.content.model_dump()
+        page.content = payload.content
     if payload.is_public is not None:
         page.is_public = payload.is_public
     if payload.slug is not None:
         page.slug = payload.slug
+    elif "slug" in payload.model_fields_set:
+        page.slug = None
 
     try:
         db.commit()
