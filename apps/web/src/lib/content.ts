@@ -1,61 +1,41 @@
-import type { HeadingBlock, PageBlock, PageContent, ParagraphBlock } from "@/lib/types";
+import { getSchema } from "@tiptap/core";
+
+import { createDocumentExtensions } from "@/lib/editor-extensions";
+import type { PageContent } from "@/lib/types";
+
+const documentSchema = getSchema(createDocumentExtensions());
 
 export function createEmptyPageContent(): PageContent {
   return {
     type: "doc",
-    blocks: [],
-  };
-}
-
-export function createParagraphBlock(text = ""): ParagraphBlock {
-  return {
-    type: "paragraph",
-    text,
-  };
-}
-
-export function createHeadingBlock(
-  text = "",
-  level: 1 | 2 | 3 = 1,
-): HeadingBlock {
-  return {
-    type: "heading",
-    level,
-    text,
+    content: [
+      {
+        type: "paragraph",
+      },
+    ],
   };
 }
 
 export function isPageContent(value: unknown): value is PageContent {
-  if (typeof value !== "object" || value === null) {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("type" in value) ||
+    value.type !== "doc" ||
+    !("content" in value) ||
+    !Array.isArray(value.content) ||
+    value.content.length === 0
+  ) {
     return false;
   }
 
-  const content = value as { type?: unknown; blocks?: unknown };
+  try {
+    const document = documentSchema.nodeFromJSON(value);
 
-  if (content.type !== "doc" || !Array.isArray(content.blocks)) {
+    document.check();
+
+    return true;
+  } catch {
     return false;
   }
-
-  return content.blocks.every(isPageBlock);
-}
-
-function isPageBlock(value: unknown): value is PageBlock {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  const block = value as { type?: unknown; text?: unknown; level?: unknown };
-
-  if (block.type === "paragraph") {
-    return typeof block.text === "string";
-  }
-
-  if (block.type === "heading") {
-    return (
-      typeof block.text === "string" &&
-      (block.level === 1 || block.level === 2 || block.level === 3)
-    );
-  }
-
-  return false;
 }

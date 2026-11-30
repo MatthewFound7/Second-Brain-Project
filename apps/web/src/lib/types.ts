@@ -1,20 +1,6 @@
-export type ParagraphBlock = {
-  type: "paragraph";
-  text: string;
-};
+import type { JSONContent } from "@tiptap/core";
 
-export type HeadingBlock = {
-  type: "heading";
-  level: 1 | 2 | 3;
-  text: string;
-};
-
-export type PageBlock = ParagraphBlock | HeadingBlock;
-
-export type PageContent = {
-  type: "doc";
-  blocks: PageBlock[];
-};
+export type PageContent = JSONContent;
 
 export type Page = {
   id: number;
@@ -31,8 +17,8 @@ export type PublicPage = {
 };
 
 export type PageCreate = {
-  title: string;
-  content: PageContent;
+  title?: string;
+  content?: PageContent;
 };
 
 export type PageUpdate = {

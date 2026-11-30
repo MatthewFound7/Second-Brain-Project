@@ -196,38 +196,33 @@ export function PageApp(): React.ReactElement {
     }
   }
 
-  async function handleSavePage(updatedFields: {
+  async function handleSavePage(payload: {
     title: string;
     slug: string | null;
     is_public: boolean;
     content: PageContent;
   }): Promise<void> {
-    if (selectedPageId === null) {
-      return;
+    if (selectedPage === null) {
+      throw new Error("No page is selected.");
     }
 
-    try {
-      setErrorMessage(null);
+    const pageId = selectedPage.id;
 
-      const updatedPage = await updatePage(selectedPageId, {
-        title: updatedFields.title,
-        slug: updatedFields.slug,
-        is_public: updatedFields.is_public,
-        content: updatedFields.content,
-      });
+    const updatedPage = await updatePage(pageId, payload);
 
-      setSelectedPage(updatedPage);
+    setSelectedPage((currentPage) =>
+      currentPage?.id === updatedPage.id
+        ? updatedPage
+        : currentPage,
+    );
 
-      setPages((currentPages) =>
-        currentPages.map((page) =>
-          page.id === updatedPage.id ? updatedPage : page,
-        ),
-      );
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Failed to save page",
-      );
-    }
+    setPages((currentPages) =>
+      currentPages.map((page) =>
+        page.id === updatedPage.id
+          ? updatedPage
+          : page,
+      ),
+    );
   }
 
   useEffect(() => {
